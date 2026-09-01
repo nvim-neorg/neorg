@@ -32,7 +32,7 @@ module.public = {
     ---@return boolean #If true, the directory copying succeeded
     copy_directory = function(old_path, new_path)
         local file_permissions = tonumber("744", 8)
-        local ok, err = vim.loop.fs_mkdir(new_path, file_permissions)
+        local ok, err = vim.uv.fs_mkdir(new_path, file_permissions)
 
         if not ok then
             return ok, err ---@diagnostic disable-line -- TODO: type error workaround <pysan3>
@@ -41,7 +41,7 @@ module.public = {
         for name, type in vim.fs.dir(old_path) do
             if type == "file" then
                 ok, err =
-                    vim.loop.fs_copyfile(table.concat({ old_path, "/", name }), table.concat({ new_path, "/", name }))
+                    vim.uv.fs_copyfile(table.concat({ old_path, "/", name }), table.concat({ new_path, "/", name }))
 
                 if not ok then
                     return ok, err ---@diagnostic disable-line -- TODO: type error workaround <pysan3>

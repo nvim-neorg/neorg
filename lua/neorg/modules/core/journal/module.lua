@@ -275,8 +275,7 @@ module.public = {
         -- path is for each subfolder
         local get_fs_handle = function(path)
             path = path or ""
-            local handle =
-                vim.loop.fs_scandir(workspace_path .. config.pathsep .. folder_name .. config.pathsep .. path)
+            local handle = vim.uv.fs_scandir(workspace_path .. config.pathsep .. folder_name .. config.pathsep .. path)
 
             if type(handle) ~= "userdata" then
                 error(lib.lazy_string_concat("Failed to scan directory '", workspace, path, "': ", handle))
@@ -302,12 +301,12 @@ module.public = {
             end
         end
 
-        vim.loop.fs_scandir(workspace_path .. config.pathsep .. folder_name .. config.pathsep, function(err, handle)
+        vim.uv.fs_scandir(workspace_path .. config.pathsep .. folder_name .. config.pathsep, function(err, handle)
             assert(not err, lib.lazy_string_concat("Unable to generate TOC for directory '", folder_name, "' - ", err))
 
             while true do
                 -- Name corresponds to either a YYYY-mm-dd.norg file, or just the year ("nested" strategy)
-                local name, type = vim.loop.fs_scandir_next(handle) ---@diagnostic disable-line -- TODO: type error workaround <pysan3>
+                local name, type = vim.uv.fs_scandir_next(handle) ---@diagnostic disable-line -- TODO: type error workaround <pysan3>
 
                 if not name then
                     break
@@ -318,7 +317,7 @@ module.public = {
                     local years_handle = get_fs_handle(name)
                     while true do
                         -- mname is the month
-                        local mname, mtype = vim.loop.fs_scandir_next(years_handle)
+                        local mname, mtype = vim.uv.fs_scandir_next(years_handle)
 
                         if not mname then
                             break
@@ -328,7 +327,7 @@ module.public = {
                             local months_handle = get_fs_handle(name .. config.pathsep .. mname)
                             while true do
                                 -- dname is the day
-                                local dname, dtype = vim.loop.fs_scandir_next(months_handle)
+                                local dname, dtype = vim.uv.fs_scandir_next(months_handle)
 
                                 if not dname then
                                     break

@@ -284,11 +284,11 @@ module.on_event = function(event)
         local filetype = event.content[2] or vim.filetype.match({ filename = filepath })
         local exported = module.public.export(event.buffer, filetype)
 
-        vim.loop.fs_open(filepath, "w", 438, function(err, fd)
+        vim.uv.fs_open(filepath, "w", 438, function(err, fd)
             assert(not err, lib.lazy_string_concat("Failed to open file '", filepath, "' for export: ", err))
             assert(fd)
 
-            vim.loop.fs_write(fd, exported, 0, function(werr)
+            vim.uv.fs_write(fd, exported, 0, function(werr)
                 assert(not werr, lib.lazy_string_concat("Failed to write to file '", filepath, "' for export: ", werr))
             end)
 
@@ -316,14 +316,14 @@ module.on_event = function(event)
         ---@diagnostic disable-next-line: undefined-field
         local old_event_ignore = table.concat(vim.opt.eventignore:get(), ",")
 
-        vim.loop.fs_scandir(event.content[1], function(err, handle)
+        vim.uv.fs_scandir(event.content[1], function(err, handle)
             assert(not err, lib.lazy_string_concat("Failed to scan directory '", event.content[1], "': ", err))
             assert(handle)
 
             local file_counter, parsed_counter = 0, 0
 
             while true do
-                local name, type = vim.loop.fs_scandir_next(handle)
+                local name, type = vim.uv.fs_scandir_next(handle)
 
                 if not name then
                     break
@@ -363,14 +363,14 @@ module.on_event = function(event)
 
                         local write_path = path .. "/" .. name:gsub("%.%a+$", "." .. extension)
 
-                        vim.loop.fs_open(write_path, "w+", 438, function(fs_err, fd)
+                        vim.uv.fs_open(write_path, "w+", 438, function(fs_err, fd)
                             assert(
                                 not fs_err,
                                 lib.lazy_string_concat("Failed to open file '", write_path, "' for export: ", fs_err)
                             )
                             assert(fd)
 
-                            vim.loop.fs_write(fd, exported, 0, function(werr)
+                            vim.uv.fs_write(fd, exported, 0, function(werr)
                                 assert(
                                     not werr,
                                     lib.lazy_string_concat(

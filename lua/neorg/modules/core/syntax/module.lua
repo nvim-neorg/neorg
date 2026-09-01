@@ -547,7 +547,7 @@ module.on_event = function(event)
 
             local block_bottom, block_top = block_current - 1, block_current + 1
 
-            local timer = vim.loop.new_timer()
+            local timer = vim.uv.new_timer()
 
             timer:start(
                 module.config.public.performance.timeout,

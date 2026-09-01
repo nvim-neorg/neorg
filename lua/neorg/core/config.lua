@@ -34,7 +34,7 @@
 --- Gets the current operating system.
 --- @return OperatingSystem
 local function get_os_info()
-    local os = vim.loop.os_uname().sysname:lower()
+    local os = vim.uv.os_uname().sysname:lower()
 
     if os:find("windows_nt") or os:find("mingw32_nt") then
         return "windows"
