@@ -337,7 +337,7 @@ module.public = {
         -- Create or overwrite the file
         local fd = destination:fs_open(opts.force and "w" or "a", Path.const.o644, false)
         if fd then
-            vim.loop.fs_close(fd)
+            vim.uv.fs_close(fd)
         end
 
         -- Broadcast file creation event
