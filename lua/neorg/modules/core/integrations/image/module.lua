@@ -34,6 +34,7 @@ module.public = {
             with_virtual_padding = virtual_padding,
             x = position.column_start,
             y = position.row_start + (virtual_padding and 1 or 0),
+            render_offset_top = -1,
             height = scale,
         })
         return image
