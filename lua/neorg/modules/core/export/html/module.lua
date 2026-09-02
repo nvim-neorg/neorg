@@ -194,7 +194,7 @@ end
 ---Builds a link and adds it to the output given recollected data in the state table.
 ---@return fun(_: any, state: table): table
 local function wrap_anchor()
-    return function(output, state)
+    return function(_, state)
         local link_builder = module.config.public.link_builders.link_builder
 
         local href
@@ -211,7 +211,7 @@ local function wrap_anchor()
             content = state.link.link_location_text
         end
 
-        output = {
+        local output = {
             '<a href="' .. href .. '">',
             content,
             "</a>",
