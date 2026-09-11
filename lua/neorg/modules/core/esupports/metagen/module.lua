@@ -17,30 +17,34 @@ local config, modules, utils, lib = neorg.config, neorg.modules, neorg.utils, ne
 
 local module = modules.create("core.esupports.metagen")
 
-local function get_timezone_offset()
-    -- http://lua-users.org/wiki/TimeZon
-    -- return the timezone offset in seconds, as it was on the time given by ts
-    -- Eric Feliksik
-    local utcdate = os.date("!*t", 0)
-    local localdate = os.date("*t", 0)
-    localdate.isdst = false -- this is the trick
+--- Returns the local timezone's offset from UTC, in seconds, as it stands at the given instant.
+--- Adapted from http://lua-users.org/wiki/TimeZone (Eric Feliksik).
+---@param ts number? #Unix timestamp to measure the offset at, defaults to now.
+---@return number #Seconds east of UTC, negative for zones west of it.
+local function get_timezone_offset(ts)
+    local utcdate = os.date("!*t", ts)
+    local localdate = os.date("*t", ts)
+    -- `os.time` reads both tables as local wall-clock time. Giving them the same `isdst` makes it
+    -- apply the same rule to each, so the difference between the two is exactly the offset.
+    localdate.isdst = false
     return os.difftime(os.time(localdate), os.time(utcdate)) ---@diagnostic disable-line -- TODO: type error workaround <pysan3>
 end
 
-local function get_timestamp()
-    -- generate a ISO-8601 timestamp
-    -- example: 2023-09-05T09:09:11-0500
-    --
+--- Generates an ISO-8601 timestamp, e.g. `2023-09-05T09:09:11-0500`, in the configured `timezone`.
+---@param ts number? #Unix timestamp to render, defaults to now.
+---@return string #The formatted timestamp.
+local function get_timestamp(ts)
+    ts = ts or os.time()
     local timezone_config = module.config.public.timezone
     if timezone_config == "utc" then
-        return os.date("!%Y-%m-%dT%H:%M:%S+0000")
+        return os.date("!%Y-%m-%dT%H:%M:%S+0000", ts)
     elseif timezone_config == "implicit-local" then
-        return os.date("%Y-%m-%dT%H:%M:%S")
+        return os.date("%Y-%m-%dT%H:%M:%S", ts)
     else
         -- assert(timezone_config == "local")
-        local tz_offset = get_timezone_offset()
+        local tz_offset = get_timezone_offset(ts)
         local h, m = math.modf(tz_offset / 3600)
-        return os.date("%Y-%m-%dT%H:%M:%S") .. string.format("%+.4d", h * 100 + m * 60)
+        return os.date("%Y-%m-%dT%H:%M:%S", ts) .. string.format("%+.4d", h * 100 + m * 60)
     end
 end
 
@@ -200,6 +204,7 @@ module.private = {
     buffers = {},
     listen_event = "none",
     skip_next_update = false,
+    get_timestamp = get_timestamp,
 }
 
 ---@class core.esupports.metagen
