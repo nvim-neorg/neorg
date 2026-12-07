@@ -352,7 +352,7 @@ module.public = {
                         return "Ambiguous month name! Possible interpretations: "
                             .. table.concat(vim.tbl_keys(valid_months), ",")
                     elseif count == 1 then
-                        local valid_month_name, valid_month_number = unpack(valid_months[1])
+                        local valid_month_name, valid_month_number = next(valid_months)
 
                         output.month = {
                             name = lib.title(valid_month_name),
@@ -364,30 +364,32 @@ module.public = {
                 end
 
                 do
-                    word = word:match("^([^,]+),?$")
+                    local trimmed = word:match("^([^,]+),?$")
 
-                    local valid_weekdays = {}
+                    if trimmed then
+                        local valid_weekdays = {}
 
-                    -- Check for weekday abbreviation
-                    for i, weekday in ipairs(weekdays) do
-                        if vim.startswith(weekday, word:lower()) then
-                            valid_weekdays[weekday] = i
+                        -- Check for weekday abbreviation
+                        for i, weekday in ipairs(weekdays) do
+                            if vim.startswith(weekday, trimmed:lower()) then
+                                valid_weekdays[weekday] = i
+                            end
                         end
-                    end
 
-                    local count = vim.tbl_count(valid_weekdays)
-                    if count > 1 then
-                        return "Ambiguous weekday name! Possible interpretations: "
-                            .. table.concat(vim.tbl_keys(valid_weekdays), ",")
-                    elseif count == 1 then
-                        local valid_weekday_name, valid_weekday_number = unpack(valid_weekdays[1])
+                        local count = vim.tbl_count(valid_weekdays)
+                        if count > 1 then
+                            return "Ambiguous weekday name! Possible interpretations: "
+                                .. table.concat(vim.tbl_keys(valid_weekdays), ",")
+                        elseif count == 1 then
+                            local valid_weekday_name, valid_weekday_number = next(valid_weekdays)
 
-                        output.weekday = {
-                            name = lib.title(valid_weekday_name),
-                            number = valid_weekday_number,
-                        }
+                            output.weekday = {
+                                name = lib.title(valid_weekday_name),
+                                number = valid_weekday_number,
+                            }
 
-                        goto continue
+                            goto continue
+                        end
                     end
                 end
 
