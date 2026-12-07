@@ -17,12 +17,13 @@ local config, modules, utils, lib = neorg.config, neorg.modules, neorg.utils, ne
 
 local module = modules.create("core.esupports.metagen")
 
-local function get_timezone_offset()
-    -- http://lua-users.org/wiki/TimeZon
+local function get_timezone_offset(ts)
+    -- http://lua-users.org/wiki/TimeZone
     -- return the timezone offset in seconds, as it was on the time given by ts
     -- Eric Feliksik
-    local utcdate = os.date("!*t", 0)
-    local localdate = os.date("*t", 0)
+    ts = ts or os.time()
+    local utcdate = os.date("!*t", ts)
+    local localdate = os.date("*t", ts)
     localdate.isdst = false -- this is the trick
     return os.difftime(os.time(localdate), os.time(utcdate)) ---@diagnostic disable-line -- TODO: type error workaround <pysan3>
 end
@@ -38,9 +39,10 @@ local function get_timestamp()
         return os.date("%Y-%m-%dT%H:%M:%S")
     else
         -- assert(timezone_config == "local")
-        local tz_offset = get_timezone_offset()
+        local now = os.time()
+        local tz_offset = get_timezone_offset(now)
         local h, m = math.modf(tz_offset / 3600)
-        return os.date("%Y-%m-%dT%H:%M:%S") .. string.format("%+.4d", h * 100 + m * 60)
+        return os.date("%Y-%m-%dT%H:%M:%S", now) .. string.format("%+.4d", h * 100 + m * 60)
     end
 end
 
