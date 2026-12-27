@@ -59,15 +59,14 @@ end
 module.load = function()
     if module.config.public.configure_parsers then
         for _, lang in ipairs({ "norg", "norg_meta" }) do
-            local path, err = package.searchpath("parser." .. lang, package.cpath)
-            if path and not err then
-                vim.treesitter.language.add(lang, { path = path })
-            elseif
-                module.config.public.warn_missing_parsers
-                and 0 == #vim.api.nvim_get_runtime_file("parser/" .. lang .. ".so", true)
-            then
+            local path = package.searchpath("parser." .. lang, package.cpath)
+            -- Without a LuaRocks path, let Neovim locate the parser on runtimepath.
+            local ok, loaded = pcall(vim.treesitter.language.add, lang, { path = path })
+            -- Neovim 0.10 throws on failure and returns nothing on success.
+            local failed = not ok or (vim.fn.has("nvim-0.11") == 1 and not loaded)
+            if module.config.public.warn_missing_parsers and failed then
                 vim.notify(
-                    lang .. " treesitter parser was not found! Many plugin features will not work.",
+                    lang .. " treesitter parser could not be loaded! Many plugin features will not work.",
                     vim.log.levels.WARN
                 )
             end
